@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Rain Water Harvesting</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <style>
+    /* ============ ROOT VARIABLES ============ */
+    :root {
+      --primary-color: #00bfa5;
+      --accent-color: #004d40;
+      --text-light: #ffffff;
+      --text-dark: #002e25;
+      --bg-overlay: rgba(0, 0, 0, 0.55);
+      --card-bg: rgba(255, 255, 255, 0.15);
+      --shadow: rgba(0, 0, 0, 0.3);
+    }
+
+    body.dark-mode {
+      --text-dark: #ffffff;
+      --bg-overlay: rgba(0, 0, 0, 0.75);
+      --card-bg: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      color: var(--text-dark);
+      background: #000;
+      overflow-x: hidden;
+      transition: background 0.6s, color 0.6s;
+    }
+
+    /* ============ BACKGROUND IMAGE & PARALLAX ============ */
+    .background {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url('https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&w=1950&q=80');
+      background-size: cover;
+      background-position: center;
+      z-index: -2;
+      filter: brightness(0.7);
+    }
+
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg-overlay);
+      z-index: -1;
+      transition: background 0.6s;
+    }
+
+    /* ============ RAIN EFFECT ============ */
+    .rain {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url('https://i.ibb.co/VL3K93s/rain-overlay.png');
+      opacity: 0.2;
+      animation: rainFall 0.5s linear infinite;
+      z-index: -1;
+    }
+
+    @keyframes rainFall {
+      from { background-position: 0 0; }
+      to { background-position: 0 100%; }
+    }
+
+    /* ============ HEADER ============ */
+    header {
+      text-align: center;
+      color: var(--text-light);
+      padding: 7rem 1rem 6rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    header h1 {
+      font-size: 3.2rem;
+      letter-spacing: 1px;
+      animation: fadeDown 1.5s ease-in;
+    }
+
+    header p {
+      font-size: 1.3rem;
+      max-width: 700px;
+      margin: 10px auto;
+      animation: fadeUp 2s ease-in;
+    }
+
+    .hero-btn {
+      margin-top: 2rem;
+      background: var(--primary-color);
+      color: var(--text-light);
+      border: none;
+      padding: 12px 35px;
+      font-size: 1rem;
+      border-radius: 30px;
+      cursor: pointer;
+      font-weight: bold;
+      box-shadow: 0 4px 20px var(--shadow);
+      transition: all 0.4s;
+    }
+
+    .hero-btn:hover {
+      transform: scale(1.1);
+      background: var(--accent-color);
+    }
+
+    /* Water Waves */
+    .wave {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 200%;
+      height: 150px;
+      background: rgba(255,255,255,0.4);
+      border-radius: 50%;
+      animation: waveMove 6s linear infinite;
+    }
+
+    .wave:nth-child(2) {
+      opacity: 0.3;
+      height: 130px;
+      animation-duration: 8s;
+    }
+
+    @keyframes waveMove {
+      from { transform: translateX(-50%) translateY(0); }
+      to { transform: translateX(-60%) translateY(15px); }
+    }
+
+    /* ============ NAVIGATION ============ */
+    nav {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      background: var(--primary-color);
+      padding: 0.8rem;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 10px var(--shadow);
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    nav a:hover, nav a.active {
+      color: #b2dfdb;
+    }
+
+    /* ============ MAIN CONTENT ============ */
+    main {
+      padding: 4rem 6%;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+    }
+
+    section {
+      background: var(--card-bg);
+      padding: 2rem;
+      border-radius: 20px;
+      box-shadow: 0 6px 25px var(--shadow);
+      backdrop-filter: blur(10px);
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 0.6s ease;
+      color: white;
+    }
+
+    section.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    section h2 {
+      color: #00e5ff;
+    }
+
+    /* Floating Glow Animation */
+    section:hover {
+      box-shadow: 0 0 25px rgba(0,255,255,0.3);
+      transform: scale(1.02);
+    }
+
+    /* ============ FACTS ============ */
+    .facts {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: white;
+    }
+
+    .fact-box {
+      background: rgba(0,0,0,0.4);
+      display: inline-block;
+      padding: 1rem 2rem;
+      border-radius: 25px;
+      font-size: 1.1rem;
+      margin-top: 1rem;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%,100% { box-shadow: 0 0 15px rgba(0,255,255,0.2); }
+      50% { box-shadow: 0 0 25px rgba(0,255,255,0.5); }
+    }
+
+    /* ============ CONTACT ============ */
+    .contact {
+      text-align: center;
+    }
+
+    .contact button {
+      background: #00bfa5;
+      color: white;
+      border: none;
+      padding: 10px 25px;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .contact button:hover {
+      background: var(--accent-color);
+      transform: scale(1.05);
+    }
+
+    /* ============ FOOTER ============ */
+    footer {
+      background: var(--accent-color);
+      color: white;
+      text-align: center;
+      padding: 1rem;
+    }
+
+    /* ============ DARK MODE TOGGLE ============ */
+    .theme-toggle {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: var(--accent-color);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      font-size: 1.3rem;
+      cursor: pointer;
+      box-shadow: 0 4px 15px var(--shadow);
+      transition: all 0.3s;
+      z-index: 9999;
+    }
+
+    .theme-toggle:hover {
+      transform: rotate(25deg) scale(1.1);
+      background: var(--primary-color);
+    }
+
+    /* ============ BACK TO TOP BUTTON ============ */
+    #topBtn {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: var(--primary-color);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 45px;
+      height: 45px;
+      cursor: pointer;
+      font-size: 1.2rem;
+      display: none;
+      box-shadow: 0 4px 12px var(--shadow);
+      transition: all 0.3s ease;
+    }
+
+    #topBtn:hover {
+      background: var(--accent-color);
+      transform: scale(1.1);
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="background"></div>
+  <div class="overlay"></div>
+  <div class="rain"></div>
+
+  <button class="theme-toggle" id="themeToggle"><i class="fas fa-moon"></i></button>
+
+  <header>
+    <h1><i class="fas fa-cloud-rain"></i> Rain Water Harvesting</h1>
+    <p>Collect, conserve, and cherish every drop — the wonder of life itself 🌧️</p>
+    <button class="hero-btn" onclick="document.querySelector('#benefits').scrollIntoView({behavior:'smooth'})">Learn More</button>
+    <div class="wave"></div>
+    <div class="wave"></div>
+  </header>
+
+  <nav>
+    <a href="#" class="active">Home</a>
+    <a href="#benefits">Benefits</a>
+    <a href="#methods">Methods</a>
+    <a href="#contact">Contact</a>
+  </nav>
+
+  <main>
+    <section id="home">
+      <h2>What is Rain Water Harvesting?</h2>
+      <p>Rain Water Harvesting is the process of collecting and storing rainwater for reuse — whether for gardens, agriculture, or household use. It's one of the most ancient yet future-ready solutions to water sustainability.</p>
+    </section>
+
+    <section id="benefits">
+      <h2>Benefits</h2>
+      <ul>
+        <li>Reduces water scarcity and dependency on groundwater</li>
+        <li>Minimizes urban flooding and soil erosion</li>
+        <li>Recharges natural aquifers sustainably</li>
+        <li>Eco-friendly and community-driven initiative</li>
+      </ul>
+    </section>
+
+    <section id="methods">
+      <h2>Methods</h2>
+      <ul>
+        <li>Rooftop Catchment Systems</li>
+        <li>Recharge Pits and Trenches</li>
+        <li>Percolation Tanks</li>
+        <li>Check Dams and Storage Reservoirs</li>
+      </ul>
+    </section>
+
+    <section class="facts">
+      <h2>💧 Amazing Water Facts</h2>
+      <div class="fact-box" id="factText">70% of Earth is covered in water, yet only 1% is drinkable!</div>
+    </section>
+
+    <section class="contact" id="contact">
+      <h2>Contact Us</h2>
+      <p><i class="fas fa-envelope"></i> water@greenfuture.org</p>
+      <p><i class="fas fa-phone-alt"></i> +91 98765 43210</p>
+      <p><i class="fas fa-map-marker-alt"></i> Chennai, India</p>
+      <button id="msgBtn">Send a Message</button>
+    </section>
+  </main>
+
+  <footer>
+    &copy; 2025 Rain Water Wonders | Designed with 💧 for Earth
+  </footer>
+
+  <button id="topBtn"><i class="fas fa-arrow-up"></i></button>
+
+  <script>
+    // Scroll reveal
+    const sections = document.querySelectorAll("section");
+    const revealSections = () => {
+      sections.forEach(sec => {
+        const top = sec.getBoundingClientRect().top;
+        if (top < window.innerHeight - 100) sec.classList.add("show");
+      });
+    };
+    window.addEventListener("scroll", revealSections);
+    revealSections();
+
+    // Back to top
+    const topBtn = document.getElementById("topBtn");
+    window.addEventListener("scroll", () => {
+      topBtn.style.display = window.scrollY > 400 ? "block" : "none";
+    });
+    topBtn.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
+
+    // Dark mode toggle
+    const themeToggle = document.getElementById("themeToggle");
+    themeToggle.addEventListener("click", () => {
+      document.body.classList.toggle("dark-mode");
+      const icon = themeToggle.querySelector("i");
+      icon.classList.toggle("fa-moon");
+      icon.classList.toggle("fa-sun");
+    });
+
+    // Facts carousel
+    const facts = [
+      "💧 Only 1% of Earth's water is usable by humans!",
+      "🌿 One rooftop system can collect over 100,000 liters annually!",
+      "☔ Rainwater harvesting helps fight water scarcity.",
+      "🌎 Saving water today means a greener planet tomorrow."
+    ];
+    let index = 0;
+    const factText = document.getElementById("factText");
+    setInterval(() => {
+      index = (index + 1) % facts.length;
+      factText.style.opacity = 0;
+      setTimeout(() => {
+        factText.textContent = facts[index];
+        factText.style.opacity = 1;
+      }, 500);
+    }, 4000);
+
+    // Message button
+    document.getElementById("msgBtn").addEventListener("click", () => {
+      alert("💧 Thank you! Our team will reach out soon to discuss your interest in water sustainability.");
+    });
+  </script>
+</body>
+</html>
